@@ -6,10 +6,10 @@
  * Google zeigt FAQ-Rich-Results seit 2023 nur noch für Behörden- und
  * Gesundheitsseiten. Der sichtbare Text zählt trotzdem für die Suche.
  */
-export interface FaqEintrag {
-  frage: string
-  antwort: string
-}
+import { FaqListe } from '@/components/FaqListe'
+import type { FaqEintrag } from '@/lib/dreieck-themen'
+
+export type { FaqEintrag }
 
 export const DREIECK_FAQ: FaqEintrag[] = [
   {
@@ -23,6 +23,8 @@ export const DREIECK_FAQ: FaqEintrag[] = [
   {
     frage: 'Wie berechne ich die Fläche eines Dreiecks?',
     antwort: 'Die Grundformel lautet A = (g · h) / 2 – Grundseite mal zugehörige Höhe, geteilt durch zwei. Kennst du nur die drei Seiten, rechnest du mit der Formel von Heron: A = √(s · (s−a) · (s−b) · (s−c)) mit s = (a + b + c) / 2. Bei zwei Seiten und dem eingeschlossenen Winkel gilt A = ½ · a · b · sin(γ).',
+
+    link: { href: '/dreieck-flaeche', text: 'Fläche eines Dreiecks berechnen – alle Formeln mit Beispielen' },
   },
   {
     frage: 'Wie berechne ich die Winkel eines Dreiecks aus drei Seiten?',
@@ -35,19 +37,5 @@ export const DREIECK_FAQ: FaqEintrag[] = [
 ]
 
 export function DreieckFaq() {
-  return (
-    <section aria-labelledby="faq-heading" className="rounded-[22px] bg-white border border-line p-6 sm:px-7">
-      <h2 id="faq-heading" className="text-xl font-bold tracking-tight mb-1.5">
-        Häufige Fragen zur Dreiecksberechnung
-      </h2>
-      <div className="flex flex-col divide-y divide-line-soft">
-        {DREIECK_FAQ.map(eintrag => (
-          <div key={eintrag.frage} className="py-3.5 last:pb-0">
-            <h3 className="text-[15.5px] font-semibold mb-1">{eintrag.frage}</h3>
-            <p className="text-sm text-ink-2 text-pretty">{eintrag.antwort}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
+  return <FaqListe id="faq-heading" titel="Häufige Fragen zur Dreiecksberechnung" eintraege={DREIECK_FAQ} />
 }

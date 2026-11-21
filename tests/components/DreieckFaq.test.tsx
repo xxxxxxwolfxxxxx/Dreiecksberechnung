@@ -24,3 +24,11 @@ describe('DreieckFaq', () => {
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/Dreiecksberechnung/)
   })
 })
+
+describe('DreieckFaq – interne Verlinkung', () => {
+  it('verlinkt die Flächenfrage auf die Themenseite /dreieck-flaeche', () => {
+    render(<DreieckFaq />)
+    const link = screen.getByRole('link', { name: /Fläche eines Dreiecks berechnen/ })
+    expect(link).toHaveAttribute('href', '/dreieck-flaeche')
+  })
+})

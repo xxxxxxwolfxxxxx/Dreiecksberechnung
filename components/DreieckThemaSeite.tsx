@@ -3,6 +3,7 @@ import { ShapeCalculator } from '@/components/calculator/ShapeCalculator'
 import { AdSlot } from '@/components/AdSlot'
 import { MoreShapes } from '@/components/MoreShapes'
 import { RechnerSchema } from '@/components/RechnerSchema'
+import { FaqListe } from '@/components/FaqListe'
 import { DREIECK_THEMEN, type DreieckThema } from '@/lib/dreieck-themen'
 
 interface Props {
@@ -96,6 +97,10 @@ export function DreieckThemaSeite({ thema }: Props) {
           ))}
         </ul>
       </section>
+
+      {thema.faq && thema.faq.length > 0 && (
+        <FaqListe id="faq-heading" titel={`Häufige Fragen: ${thema.h1}`} eintraege={thema.faq} />
+      )}
 
       <nav aria-labelledby="weitere-heading" className="rounded-2xl bg-white border border-indigo-100 shadow-sm p-5">
         <h2 id="weitere-heading" className="text-sm font-bold text-gray-400 uppercase tracking-wide mb-3">

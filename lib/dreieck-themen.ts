@@ -11,6 +11,13 @@ export interface FormelBlock {
   erklaerung: string
 }
 
+export interface FaqEintrag {
+  frage: string
+  antwort: string
+  /** Optionaler Weiterlink unter der Antwort (interne Verlinkung) */
+  link?: { href: string; text: string }
+}
+
 export interface DreieckThema {
   id: string
   /** <title> der Seite */
@@ -28,15 +35,17 @@ export interface DreieckThema {
   rechenweg: { aufgabe: string; schritte: string[] }
   haeufigeFehler: string[]
   matheThemen: string[]
+  /** Eigene Fragen der Themenseite (nicht dieselben wie auf der Startseite) */
+  faq?: FaqEintrag[]
 }
 
 export const DREIECK_THEMEN: DreieckThema[] = [
   {
     id: 'dreieck-flaeche',
-    titel: 'Dreieck Fläche berechnen – Flächeninhalt online',
-    beschreibung: 'Flächeninhalt eines Dreiecks berechnen: mit Grundseite und Höhe, mit drei Seiten (Heron) oder mit zwei Seiten und Winkel. Online-Rechner mit Rechenweg und Skizze.',
-    h1: 'Dreieck Fläche berechnen',
-    linkText: 'Fläche & Flächeninhalt',
+    titel: 'Fläche Dreieck berechnen – Flächeninhalt mit Formel',
+    beschreibung: 'Fläche eines Dreiecks berechnen: mit Grundseite und Höhe, aus drei Seiten (Heron), rechtwinklig oder gleichseitig – Ergebnis in cm² oder m², mit Rechenweg.',
+    h1: 'Fläche eines Dreiecks berechnen',
+    linkText: 'Fläche eines Dreiecks berechnen',
     linkBeschreibung: 'Grundseite mal Höhe, Formel von Heron oder zwei Seiten mit Winkel',
     einleitung:
       'Der Flächeninhalt ist die Größe, nach der beim Dreieck am häufigsten gefragt wird – beim Giebel, beim Sonnensegel, beim Grundstück oder in der Mathearbeit. Welche Formel du brauchst, hängt allein davon ab, welche Werte du schon hast: Grundseite und Höhe ergeben eine simple Multiplikation, bei drei bekannten Seiten hilft die Formel von Heron, und bei zwei Seiten mit dem Winkel dazwischen kommt der Sinus ins Spiel. Gib deine Werte oben ein – der Rechner wählt die passende Formel selbst und zeigt sie dir mit an.',
@@ -58,6 +67,14 @@ export const DREIECK_THEMEN: DreieckThema[] = [
         formel: 'A = (a · b · sin γ) / 2',
         erklaerung: 'Zwei Seiten und der eingeschlossene Winkel γ. Der Sinus ersetzt hier die Höhe: b · sin γ ist genau die Höhe über der Seite a.',
       },
+      {
+        formel: 'A = (a · b) / 2',
+        erklaerung: 'Das rechtwinklige Dreieck: Die beiden Katheten a und b stehen senkrecht aufeinander, eine ist also die Höhe der anderen. Halbes Produkt der Katheten – fertig.',
+      },
+      {
+        formel: 'A = (√3 / 4) · a²',
+        erklaerung: 'Das gleichseitige Dreieck: Alle drei Seiten sind gleich lang, deshalb reicht eine einzige Seitenlänge. √3 / 4 ist rund 0,433.',
+      },
     ],
     rechenweg: {
       aufgabe: 'Eine dreieckige Giebelwand ist unten 6,40 m breit und bis zum First 2,80 m hoch. Wie viel Fläche muss gestrichen werden?',
@@ -75,6 +92,28 @@ export const DREIECK_THEMEN: DreieckThema[] = [
       'Einheiten werden gemischt. Rechne alles in dieselbe Einheit um, bevor du multiplizierst – aus Zentimetern mal Metern wird sonst Unsinn.',
     ],
     matheThemen: ['Geometry'],
+    faq: [
+      {
+        frage: 'Wie berechne ich die Fläche eines Dreiecks in m²?',
+        antwort: 'Miss alle Längen in Metern und setze sie in die passende Formel ein – das Ergebnis ist dann automatisch in Quadratmetern. Eine Dachfläche mit 4 m Grundseite und 2,5 m Höhe hat A = (4 · 2,5) / 2 = 5 m². Hast du in Zentimetern gemessen, teilst du das Ergebnis in cm² durch 10.000: 50.000 cm² sind 5 m².',
+      },
+      {
+        frage: 'Wie berechne ich die Fläche eines Dreiecks mit drei Seiten?',
+        antwort: 'Mit der Formel von Heron. Erst den halben Umfang s = (a + b + c) / 2 bilden, dann A = √(s · (s−a) · (s−b) · (s−c)) rechnen. Bei den Seiten 13 cm, 14 cm und 15 cm ist s = 21, und A = √(21 · 8 · 7 · 6) = √7056 = 84 cm². Eine Höhe musst du dafür nicht kennen.',
+      },
+      {
+        frage: 'Wie berechnet man die Fläche eines rechtwinkligen Dreiecks?',
+        antwort: 'Multipliziere die beiden Katheten – die Seiten, die den rechten Winkel bilden – und halbiere das Ergebnis: A = (a · b) / 2. Bei Katheten von 3 cm und 4 cm sind das (3 · 4) / 2 = 6 cm². Die längste Seite, die Hypotenuse, brauchst du dafür nicht.',
+      },
+      {
+        frage: 'Wie groß ist die Fläche eines gleichseitigen Dreiecks?',
+        antwort: 'Beim gleichseitigen Dreieck reicht eine Seitenlänge: A = (√3 / 4) · a². Mit a = 6 cm ergibt das 0,433 · 36 ≈ 15,59 cm². Die Höhe ist dabei h = (√3 / 2) · a, hier also rund 5,20 cm.',
+      },
+      {
+        frage: 'Was mache ich, wenn die Höhe fehlt?',
+        antwort: 'Dann brauchst du sie meist gar nicht. Kennst du alle drei Seiten, nimm die Formel von Heron. Kennst du zwei Seiten und den Winkel dazwischen, gilt A = (a · b · sin γ) / 2. Der Rechner oben erkennt selbst, welche Formel zu deinen Werten passt.',
+      },
+    ],
   },
 
   {

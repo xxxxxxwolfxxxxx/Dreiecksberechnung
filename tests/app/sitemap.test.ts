@@ -22,9 +22,16 @@ describe('sitemap', () => {
   test('trägt nirgends das heutige Datum ein', () => {
     // Ein `new Date()` in der Sitemap laesst alle URLs bei jedem Build
     // gemeinsam auf "heute" springen – genau das soll nicht passieren.
-    const heute = new Date().toISOString().slice(0, 10)
-    for (const eintrag of eintraege) {
-      expect((eintrag.lastModified as Date).toISOString().slice(0, 10)).not.toBe(heute)
+    // Feste Systemzeit weit nach allen gepflegten Daten: Sonst schlaegt der
+    // Test genau an dem Tag fehl, an dem eine Seite wirklich geaendert wurde.
+    jest.useFakeTimers().setSystemTime(new Date('2030-01-01T12:00:00Z'))
+    try {
+      const heute = new Date().toISOString().slice(0, 10)
+      for (const eintrag of sitemap()) {
+        expect((eintrag.lastModified as Date).toISOString().slice(0, 10)).not.toBe(heute)
+      }
+    } finally {
+      jest.useRealTimers()
     }
   })
 

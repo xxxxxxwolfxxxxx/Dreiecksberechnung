@@ -24,11 +24,11 @@ export const LASTMOD: Readonly<Record<string, string>> = {
   '/wuerfel': '2026-08-09',
   '/quader': '2026-08-09',
   '/kugel': '2026-08-09',
-  '/zylinder': '2026-08-09',
+  '/zylinder': '2026-11-21',
   '/kegel': '2026-08-09',
   '/pyramide': '2026-08-09',
   // Dreieck-Themenseiten: neu angelegt
-  '/dreieck-flaeche': '2026-08-09',
+  '/dreieck-flaeche': '2026-11-21',
   '/dreieck-winkel': '2026-08-09',
   '/dreieck-seiten': '2026-08-09',
   '/dreieck-umfang': '2026-08-09',
