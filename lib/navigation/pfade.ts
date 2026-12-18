@@ -15,11 +15,23 @@ export function pfadFuerForm(id: string): string {
   return id === STARTSEITEN_FORM ? '/' : `/${id}`
 }
 
+/** Interner Praefix der serverseitig berechneten Seiten (siehe proxy.ts). */
+export const ERGEBNIS_PRAEFIX = '/ergebnis'
+
 /**
- * Ob `pathname` die Seite von `id` ist. Der alte Pfad /dreieck zählt weiter
+ * Netlify meldet beim Server-Rendern den umgeleiteten Pfad (/ergebnis/quader),
+ * der Browser den sichtbaren (/quader). Beide muessen dieselbe Markierung ergeben.
+ */
+function oeffentlicherPfad(pathname: string): string {
+  return pathname.startsWith(`${ERGEBNIS_PRAEFIX}/`) ? pathname.slice(ERGEBNIS_PRAEFIX.length) : pathname
+}
+
+/**
+ * Ob `aufgerufen` die Seite von `id` ist. Der alte Pfad /dreieck zählt weiter
  * als aktiv, damit die Markierung während der Weiterleitung nicht springt.
  */
-export function istAktiverPfad(pathname: string, id: string): boolean {
+export function istAktiverPfad(aufgerufen: string, id: string): boolean {
+  const pathname = oeffentlicherPfad(aufgerufen)
   if (id === STARTSEITEN_FORM) return pathname === '/' || pathname === `/${STARTSEITEN_FORM}`
   return pathname === `/${id}`
 }

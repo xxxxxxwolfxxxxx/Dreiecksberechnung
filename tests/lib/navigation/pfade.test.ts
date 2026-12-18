@@ -32,3 +32,11 @@ describe('istAktiverPfad', () => {
     expect(istAktiverPfad('/kreis', 'quader')).toBe(false)
   })
 })
+
+describe('istAktiverPfad bei Ergebnis-Links', () => {
+  test('behandelt den intern umgeleiteten Pfad wie den sichtbaren', () => {
+    expect(istAktiverPfad('/ergebnis/quader', 'quader')).toBe(true)
+    expect(istAktiverPfad('/ergebnis/dreieck', 'dreieck')).toBe(true)
+    expect(istAktiverPfad('/ergebnis/quader', 'dreieck')).toBe(false)
+  })
+})
