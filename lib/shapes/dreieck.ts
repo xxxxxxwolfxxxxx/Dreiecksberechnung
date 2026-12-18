@@ -569,9 +569,9 @@ const inputs: InputDefinition[] = [
   { key: 'alpha', label: 'Winkel \u03B1', unit: 'angle',  optional: true },
   { key: 'beta',  label: 'Winkel \u03B2', unit: 'angle',  optional: true },
   { key: 'gamma', label: 'Winkel \u03B3', unit: 'angle',  optional: true },
-  { key: 'h_a',   label: 'H\u00F6he h\u2090', unit: 'length', optional: true },
-  { key: 'h_b',   label: 'H\u00F6he h\u2095', unit: 'length', optional: true },
-  { key: 'h_c',   label: 'H\u00F6he h\u1D9C', unit: 'length', optional: true },
+  { key: 'h_a',   label: 'H\u00F6he h_a', unit: 'length', optional: true },
+  { key: 'h_b',   label: 'H\u00F6he h_b', unit: 'length', optional: true },
+  { key: 'h_c',   label: 'H\u00F6he h_c', unit: 'length', optional: true },
 ]
 
 export const dreieck: Shape = {

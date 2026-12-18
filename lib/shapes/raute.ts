@@ -18,17 +18,17 @@ export const raute: Shape = {
     const { a, alpha, d1, d2, h } = k as Record<string, number>
     if (d1 && d2) {
       const aVal = Math.sqrt((d1/2)**2 + (d2/2)**2)
-      const alphaVal = 2 * Math.asin(d2 / (2 * aVal)) * 180 / Math.PI
+      const alphaVal = 2 * Math.asin(Math.min(d1 / (2 * aVal), 1)) * 180 / Math.PI
       const hVal = d2*d1/(2*aVal)
       const steps = [
         `Gegeben: d1 = ${fmt(d1)}, d2 = ${fmt(d2)}`,
         `Seite a:\na = \u221A((d1/2)\u00B2 + (d2/2)\u00B2) = \u221A((${fmt(d1/2)})\u00B2 + (${fmt(d2/2)})\u00B2) = ${fmt(aVal)}`,
-        `Winkel \u03B1:\n\u03B1 = 2 \u00B7 arcsin(d2 / (2a)) = ${fmt(alphaVal)}\u00B0`,
+        `Winkel \u03B1:\n\u03B1 = 2 \u00B7 arcsin(d1 / (2a)) = ${fmt(alphaVal)}\u00B0`,
         `Fl\u00E4che:\nA = d1 \u00B7 d2 / 2 = ${fmt(d1)} \u00B7 ${fmt(d2)} / 2 = ${fmt(d1*d2/2)}`,
         `Umfang:\nU = 4a = 4 \u00B7 ${fmt(aVal)} = ${fmt(4*aVal)}`,
       ]
       return { solutions: [{
-        values: { a: aVal, alpha: alphaVal, d1, d2, flaeche: d1*d2/2, umfang: 4*aVal, h: hVal },
+        values: { a: aVal, alpha: alphaVal, beta: 180 - alphaVal, d1, d2, flaeche: d1*d2/2, umfang: 4*aVal, h: hVal },
         method: 'Raute (Diagonalen)',
         formulas: ['A = d1 \u00B7 d2 / 2'],
         steps,

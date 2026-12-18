@@ -28,38 +28,51 @@ export const parallelogramm: Shape = {
       steps.push(`Winkel \u03B1 aus den Diagonalen:\ncos(\u03B1) = (a\u00B2 + b\u00B2 \u2212 d1\u00B2) / (2\u00B7a\u00B7b) = ${fmt(cosAlpha)}\n\u03B1 = ${fmt(alphaVal)}\u00B0`)
     }
 
-    if (!h && aVal && alphaVal) h = aVal * Math.sin(toRad(alphaVal))
-    if (!alphaVal && h && aVal) alphaVal = Math.asin(Math.min(h / aVal, 1)) * 180 / Math.PI
-    if (!h && alphaVal) h = aVal * Math.sin(toRad(alphaVal))
+    // Die Höhe auf a gehört zur Nachbarseite: h_a = b · sin(α)
+    let bVal = b
+    if (!bVal && h && alphaVal) {
+      bVal = h / Math.sin(toRad(alphaVal))
+    }
+    if (bVal && h && !alphaVal) {
+      if (h > bVal) return { solutions: [], error: 'Höhe h_a darf nicht länger als Seite b sein' }
+      alphaVal = Math.asin(h / bVal) * 180 / Math.PI
+    }
+    if (!h && bVal && alphaVal) h = bVal * Math.sin(toRad(alphaVal))
 
-    if (!h && !alphaVal) return { solutions: [], error: 'Winkel \u03B1 oder H\u00F6he h_a eingeben' }
+    if (!h) return { solutions: [], error: 'Höhe h_a eingeben – oder Seite b zusammen mit Winkel α bzw. Diagonale d1' }
 
     if (steps.length === 0) {
       const parts = [`a = ${fmt(aVal)}`]
       if (b) parts.push(`b = ${fmt(b)}`)
-      if (alphaVal) parts.push(`\u03B1 = ${fmt(alphaVal)}\u00B0`)
+      if (alpha) parts.push(`\u03B1 = ${fmt(alpha)}\u00B0`)
       if (h_a) parts.push(`h_a = ${fmt(h_a)}`)
       steps.push(`Gegeben: ${parts.join(', ')}`)
     }
 
     const hSafe = h as number
+    if (!b && bVal) {
+      steps.push(`Seite b:\nb = h_a / sin(\u03B1) = ${fmt(hSafe)} / sin(${fmt(alphaVal)}\u00B0) = ${fmt(bVal)}`)
+    }
+    if (b && h_a && !alpha && !d1) {
+      steps.push(`Winkel \u03B1 (spitzer Winkel):\n\u03B1 = arcsin(h_a / b) = arcsin(${fmt(h_a)} / ${fmt(b)}) = ${fmt(alphaVal)}\u00B0`)
+    }
     if (alphaVal && !h_a) {
-      steps.push(`H\u00F6he:\nh_a = a \u00B7 sin(\u03B1) = ${fmt(aVal)} \u00B7 sin(${fmt(alphaVal)}\u00B0) = ${fmt(hSafe)}`)
+      steps.push(`H\u00F6he:\nh_a = b \u00B7 sin(\u03B1) = ${fmt(bVal)} \u00B7 sin(${fmt(alphaVal)}\u00B0) = ${fmt(hSafe)}`)
     }
 
-    const flaecheVal = b && alphaVal ? aVal * b * Math.sin(toRad(alphaVal)) : aVal * hSafe
+    const flaecheVal = aVal * hSafe
     const values: Record<string, number> = { a: aVal, h_a: hSafe, flaeche: flaecheVal }
 
-    if (b) {
-      values.b = b
-      values.umfang = 2 * (aVal + b)
-      steps.push(`Fl\u00E4che:\nA = a \u00B7 b \u00B7 sin(\u03B1) = ${fmt(aVal)} \u00B7 ${fmt(b)} \u00B7 sin(${fmt(alphaVal!)}\u00B0) = ${fmt(flaecheVal)}`)
-      steps.push(`Umfang:\nU = 2 \u00B7 (a + b) = 2 \u00B7 (${fmt(aVal)} + ${fmt(b)}) = ${fmt(values.umfang)}`)
+    if (bVal) {
+      values.b = bVal
+      values.umfang = 2 * (aVal + bVal)
+      steps.push(`Fl\u00E4che:\nA = a \u00B7 h_a = ${fmt(aVal)} \u00B7 ${fmt(hSafe)} = ${fmt(flaecheVal)}`)
+      steps.push(`Umfang:\nU = 2 \u00B7 (a + b) = 2 \u00B7 (${fmt(aVal)} + ${fmt(bVal)}) = ${fmt(values.umfang)}`)
       if (alphaVal) {
         values.alpha = alphaVal
         values.beta = 180 - alphaVal
-        values.d1 = Math.sqrt(aVal**2 + b**2 - 2*aVal*b*Math.cos(toRad(alphaVal)))
-        values.d2 = Math.sqrt(aVal**2 + b**2 - 2*aVal*b*Math.cos(toRad(180 - alphaVal)))
+        values.d1 = Math.sqrt(aVal**2 + bVal**2 - 2*aVal*bVal*Math.cos(toRad(alphaVal)))
+        values.d2 = Math.sqrt(aVal**2 + bVal**2 - 2*aVal*bVal*Math.cos(toRad(180 - alphaVal)))
         steps.push(`Diagonalen:\nd1 = ${fmt(values.d1)}, d2 = ${fmt(values.d2)}`)
       }
     } else {
@@ -75,8 +88,9 @@ export const parallelogramm: Shape = {
   },
   toSVG(v, size) {
     const scale = (size * 0.6) / v.a
-    const a = v.a * scale, b = v.b * scale
     const angle = toRad(v.alpha || 70)
+    // Nur a und h_a bekannt: Seite b passend zum gezeichneten Winkel wählen
+    const a = v.a * scale, b = (v.b || v.h_a / Math.sin(angle)) * scale
     const dx = b * Math.cos(angle), dy = b * Math.sin(angle)
     const ox = size * 0.15, oy = size * 0.75
     return {
