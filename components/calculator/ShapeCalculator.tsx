@@ -11,6 +11,8 @@ import { DeepExplanation } from './DeepExplanation'
 import { QuizChallenge } from './QuizChallenge'
 import { RelatedTriangles } from './RelatedTriangles'
 import { SpickzettelExport } from './SpickzettelExport'
+import { LoesungsAuswahl } from './LoesungsAuswahl'
+import { useStartwerte } from './Startwerte'
 import { trackEvent, EVENTS } from '@/utils/analytics'
 
 const UNITS = ['mm', 'cm', 'm', 'km']
@@ -55,13 +57,16 @@ function MidBanner() {
 function ShapeCalculatorInner({ shapeId, ueberschriftEbene = 'h1' }: Props) {
   const shape = shapes[shapeId]
   const Ueberschrift = ueberschriftEbene
-  const [values, setValues] = useState<Partial<Record<string, number>>>({})
-  const [unit, setUnit] = useState('cm')
+  const startwerte = useStartwerte()
+  const [values, setValues] = useState<Partial<Record<string, number>>>(startwerte.werte)
+  const [unit, setUnit] = useState(startwerte.einheit ?? 'cm')
   const [activeIdx, setActiveIdx] = useState(0)
 
   // Startwerte aus der URL: /dreieck?a=3&b=4&c=5 oder ?q=... (SolveMathAction).
   // Bewusst nach der Hydration statt ueber useSearchParams – letzteres erzwingt
   // eine Suspense-Boundary und wuerde die H1 aus dem statischen HTML nehmen.
+  // Normalerweise stehen die Werte schon ueber proxy.ts im HTML; der Effekt
+  // faengt Schreibweisen ab, die der Proxy-Matcher nicht kennt (z. B. ?A=3).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const werte = werteAusQuery(shape, params)
@@ -198,25 +203,7 @@ function ShapeCalculatorInner({ shapeId, ueberschriftEbene = 'h1' }: Props) {
 
       {/* Mehrere Loesungen (SSW) */}
       {result && result.solutions.length > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f4dfb3] bg-[#fff8ea] px-5 py-4">
-          <div className="flex flex-col">
-            <strong className="text-[15px] text-[#6b4300]">Zwei Lösungen möglich</strong>
-            <span className="text-[13px] text-[#7a5410]">Bei SSW passen zwei verschiedene Dreiecke zu deinen Werten.</span>
-          </div>
-          <div className="flex gap-1 rounded-[11px] border border-[#f4dfb3] bg-white p-[3px]">
-            {result.solutions.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setActiveIdx(i)}
-                className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
-                  i === activeIdx ? 'bg-[#e59a1c] text-white' : 'text-[#7a5410] hover:bg-[#fff8ea]'
-                }`}
-              >
-                Lösung {i + 1}
-              </button>
-            ))}
-          </div>
-        </div>
+        <LoesungsAuswahl solutions={result.solutions} activeIdx={activeIdx} unit={unit} onSelect={setActiveIdx} />
       )}
 
       {/* Ergebnisse inkl. Export */}

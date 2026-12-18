@@ -1,3 +1,5 @@
+import { LinkAnleitung } from '@/components/LinkAnleitung'
+
 interface FormulaBlock {
   formula: string
   explanation: string
@@ -450,7 +452,10 @@ export function ShapeInfo({ shapeId }: Props) {
         </ol>
       </section>
 
-      {/* 5. Wusstest du? */}
+      {/* 5. Aufgabe als Link */}
+      <LinkAnleitung shapeId={shapeId} />
+
+      {/* 6. Wusstest du? */}
       <section className="px-5 sm:px-7 pt-6 pb-7 bg-[#fffaf0]">
         <h3 className="text-[17px] font-semibold text-[#6b4300] mb-3.5">Wusstest du schon?</h3>
         <div className="flex flex-col gap-2.5">

@@ -24,7 +24,8 @@ if (!URL.createObjectURL) {
 }
 
 // Mock Canvas API for jsdom tests
-const canvasProto = HTMLCanvasElement.prototype
+// (Tests mit @jest-environment node haben kein Canvas)
+const canvasProto = typeof HTMLCanvasElement === 'undefined' ? {} : HTMLCanvasElement.prototype
 
 // Replace getContext with a working mock
 Object.defineProperty(canvasProto, 'getContext', {

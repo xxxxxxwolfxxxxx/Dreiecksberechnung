@@ -45,7 +45,10 @@ function createRightTriangleQuiz(values: Record<string, number>): QuizQuestion {
   const c = Math.sqrt(ka * ka + kb * kb)
   const correctAnswer = fmt.format(c)
 
-  const options = [correctAnswer, fmt.format(ka + kb), fmt.format(Math.abs(kb - ka))].sort(() => Math.random() - 0.5)
+  // Reihenfolge haengt an den Werten statt am Zufall: Server und Browser muessen dasselbe HTML erzeugen
+  const antworten = [correctAnswer, fmt.format(ka + kb), fmt.format(Math.abs(kb - ka))]
+  const versatz = Math.round((ka + kb) * 10) % antworten.length
+  const options = [...antworten.slice(versatz), ...antworten.slice(0, versatz)]
 
   return {
     question: `In deinem Dreieck mit den Katheten ${fmt.format(ka)} und ${fmt.format(kb)}: Wie lang ist die Hypotenuse nach Pythagoras?`,

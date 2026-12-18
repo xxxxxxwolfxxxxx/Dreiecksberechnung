@@ -2,7 +2,7 @@ import { lastmodFuer, LASTMOD_FALLBACK, LASTMOD } from '@/lib/seo/lastmod'
 
 describe('lastmodFuer', () => {
   test('liefert für einen gepflegten Pfad genau dessen Datum', () => {
-    expect(lastmodFuer('/kreis')).toEqual(new Date('2026-08-09'))
+    expect(lastmodFuer('/kreis')).toEqual(new Date(LASTMOD['/kreis']))
   })
 
   test('kennt auch den Wurzelpfad', () => {
