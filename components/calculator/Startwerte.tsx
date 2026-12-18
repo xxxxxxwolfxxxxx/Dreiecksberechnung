@@ -4,6 +4,8 @@ import { createContext, useContext, type ReactNode } from 'react'
 export interface Startwerte {
   werte: Partial<Record<string, number>>
   einheit?: string
+  /** Gesetzt, wenn die Werte aus einem Link stammen – dann keine Beispielwerte ergaenzen. */
+  ausLink?: boolean
 }
 
 const KEINE: Startwerte = { werte: {} }

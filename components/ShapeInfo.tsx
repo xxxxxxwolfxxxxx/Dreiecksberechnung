@@ -453,7 +453,7 @@ export function ShapeInfo({ shapeId }: Props) {
       </section>
 
       {/* 5. Aufgabe als Link */}
-      <LinkAnleitung shapeId={shapeId} />
+      <LinkAnleitung id={shapeId} />
 
       {/* 6. Wusstest du? */}
       <section className="px-5 sm:px-7 pt-6 pb-7 bg-[#fffaf0]">

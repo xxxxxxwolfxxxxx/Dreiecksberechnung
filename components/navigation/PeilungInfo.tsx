@@ -1,3 +1,4 @@
+import { LinkAnleitung } from '@/components/LinkAnleitung'
 import { PEILUNG_INHALTE } from '@/lib/navigation/peilung-inhalte'
 
 interface Props {
@@ -69,6 +70,8 @@ export function PeilungInfo({ id }: Props) {
           </ol>
         </div>
       </section>
+
+      <LinkAnleitung id={id} variante="see" />
 
       <section className="p-6 sm:p-8">
         <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">

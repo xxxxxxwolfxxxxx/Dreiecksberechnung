@@ -1,6 +1,7 @@
 import { llmsText } from '@/lib/llms-text'
 import { beispielPfad } from '@/lib/rechner-link'
 import { werteAusQuery } from '@/lib/rechner-query'
+import { PEILUNG_FELDER } from '@/lib/navigation/peilung-query'
 import { pfadFuerForm } from '@/lib/navigation/pfade'
 import { shapeList } from '@/lib/shapes'
 import { absoluteUrl, SITE_URL } from '@/lib/site'
@@ -21,6 +22,10 @@ describe('Ergebnis-Links', () => {
       expect(text).toContain(`(${absoluteUrl(pfadFuerForm(shape.id))})`)
       expect(text).toContain(beispielPfad(shape.id))
       for (const feld of shape.inputs) expect(text).toContain(`\`${feld.key}\``)
+    }
+    for (const [id, felder] of Object.entries(PEILUNG_FELDER)) {
+      expect(text).toContain(beispielPfad(id))
+      for (const feld of felder) expect(text).toContain(`\`${feld.key}\``)
     }
     expect(text).not.toContain('undefined')
   })

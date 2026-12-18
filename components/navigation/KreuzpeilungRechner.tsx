@@ -1,12 +1,12 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { FormulaExplainer } from '@/components/calculator/FormulaExplainer'
+import { useStartwerte, type Startwerte } from '@/components/calculator/Startwerte'
 import { berechneKreuzpeilung, type KreuzpeilungEingabe } from '@/lib/navigation/kreuzpeilung'
+import { PEILUNG_EINHEITEN } from '@/lib/navigation/peilung-query'
 import { cosGrad, sinGrad } from '@/lib/navigation/winkel'
 import { ErgebnisKachel, MeldungsBox, PeilFeld, PeilKarte, PeilKopf } from './PeilBausteine'
 import { PeilSkizze, streckenLabel, type SkizzeLinie, type SkizzePunkt } from './PeilSkizze'
-
-const EINHEITEN = ['sm', 'km', 'm'] as const
 
 /** Beispiel aus dem Erklärtext: zwei Feuer 4 sm auseinander, Schnittwinkel 90°. */
 const BEISPIEL: KreuzpeilungEingabe = {
@@ -18,9 +18,17 @@ const BEISPIEL: KreuzpeilungEingabe = {
 
 type Eingabefelder = { [K in keyof KreuzpeilungEingabe]: number | undefined }
 
+/** Fehlt im Link eine Angabe, bleibt ihr Feld leer – nie mit Beispielwerten mischen. */
+function startfelder({ ausLink, werte }: Startwerte): Eingabefelder {
+  if (!ausLink) return { ...BEISPIEL }
+  const { peilungA, peilungB, basisrichtung, basislaenge } = werte
+  return { peilungA, peilungB, basisrichtung, basislaenge }
+}
+
 export function KreuzpeilungRechner() {
-  const [felder, setFelder] = useState<Eingabefelder>({ ...BEISPIEL })
-  const [einheit, setEinheit] = useState<string>('sm')
+  const startwerte = useStartwerte()
+  const [felder, setFelder] = useState<Eingabefelder>(() => startfelder(startwerte))
+  const [einheit, setEinheit] = useState<string>(startwerte.einheit ?? 'sm')
 
   const ausgabe = useMemo(() => {
     const { peilungA, peilungB, basisrichtung, basislaenge } = felder
@@ -65,7 +73,7 @@ export function KreuzpeilungRechner() {
         titel="Kreuzpeilung berechnen"
         untertitel="Zwei rechtweisende Peilungen auf zwei Landmarken mit bekanntem Abstand — daraus Entfernungen und Abstand zur Basislinie."
         einheit={einheit}
-        einheiten={EINHEITEN}
+        einheiten={PEILUNG_EINHEITEN}
         onEinheit={setEinheit}
       />
 

@@ -1,4 +1,7 @@
+import { PEILUNG_EINHEITEN, PEILUNG_FELDER } from '@/lib/navigation/peilung-query'
 import { pfadFuerForm } from '@/lib/navigation/pfade'
+import { EINHEITEN } from '@/lib/rechner-query'
+import { shapes } from '@/lib/shapes'
 
 interface LinkInfo {
   /** Werte fuer den Beispiel-Link. */
@@ -7,7 +10,7 @@ interface LinkInfo {
   angaben: string
 }
 
-/** Grundlage fuer die Anleitung auf den Formseiten und fuer /llms.txt. */
+/** Grundlage fuer die Anleitung auf den Rechnerseiten und fuer /llms.txt. */
 export const LINK_INFOS: Readonly<Record<string, LinkInfo>> = {
   dreieck: {
     beispiel: { a: 5, b: 7, c: 8 },
@@ -30,10 +33,31 @@ export const LINK_INFOS: Readonly<Record<string, LinkInfo>> = {
   zylinder: { beispiel: { r: 3, h: 10 }, angaben: 'Radius und Höhe' },
   kegel: { beispiel: { r: 4, h: 8 }, angaben: 'Radius und Höhe' },
   pyramide: { beispiel: { a: 6, h: 8 }, angaben: 'Grundkante und Höhe' },
+  kreuzpeilung: {
+    beispiel: { peilungA: 315, peilungB: 45, basisrichtung: 90, basislaenge: 4 },
+    angaben: 'beide Peilungen, die Basisrichtung und der Abstand der Objekte',
+  },
+  'vier-strich-peilung': {
+    beispiel: { peilung1: 45, peilung2: 90, distanz: 2 },
+    angaben:
+      'beide Seitenpeilungen und die Distanz oder statt der Distanz Fahrt und Zeit. Ohne Seitenpeilungen gelten 45° und 90°',
+  },
 }
 
-/** Relativer Beispiel-Link einer Form, z. B. /quader?a=6&b=4&c=3&einheit=cm */
-export function beispielPfad(shapeId: string): string {
-  const query = Object.entries(LINK_INFOS[shapeId].beispiel).map(([key, wert]) => `${key}=${wert}`)
-  return `${pfadFuerForm(shapeId)}?${[...query, 'einheit=cm'].join('&')}`
+/** Erlaubte URL-Parameter eines Rechners mit Beschreibung. */
+export function linkFelder(id: string): Array<{ key: string; label: string }> {
+  const felder = PEILUNG_FELDER[id] ?? shapes[id].inputs
+  return felder.map(({ key, label, unit }) => ({ key, label: unit === 'angle' ? `${label} in Grad` : label }))
+}
+
+/** Erlaubte Laengeneinheiten eines Rechners. */
+export function linkEinheiten(id: string): readonly string[] {
+  return id in PEILUNG_FELDER ? PEILUNG_EINHEITEN : EINHEITEN
+}
+
+/** Relativer Beispiel-Link eines Rechners, z. B. /quader?a=6&b=4&c=3&einheit=cm */
+export function beispielPfad(id: string): string {
+  const query = Object.entries(LINK_INFOS[id].beispiel).map(([key, wert]) => `${key}=${wert}`)
+  const einheit = id in PEILUNG_FELDER ? 'sm' : 'cm'
+  return `${pfadFuerForm(id)}?${[...query, `einheit=${einheit}`].join('&')}`
 }

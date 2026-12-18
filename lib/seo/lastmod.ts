@@ -33,8 +33,8 @@ export const LASTMOD: Readonly<Record<string, string>> = {
   '/dreieck-seiten': '2026-08-09',
   '/dreieck-umfang': '2026-08-09',
   // Navigation/See
-  '/kreuzpeilung': '2026-08-09',
-  '/vier-strich-peilung': '2026-08-09',
+  '/kreuzpeilung': '2026-12-18',
+  '/vier-strich-peilung': '2026-12-18',
 }
 
 /**

@@ -4,6 +4,7 @@ import { unstable_doesMiddlewareMatch as passtMatcher } from 'next/experimental/
 import { config, proxy } from '@/proxy'
 import { DREIECK_THEMEN } from '@/lib/dreieck-themen'
 import { PEILUNGS_ROUTEN } from '@/lib/navigation/routen'
+import { PEILUNG_FELDER } from '@/lib/navigation/peilung-query'
 import { pfadFuerForm } from '@/lib/navigation/pfade'
 import { shapeList } from '@/lib/shapes'
 import { absoluteUrl, SITE_URL } from '@/lib/site'
@@ -14,6 +15,16 @@ describe('proxy', () => {
   test('greift für jedes Eingabefeld jeder Form', () => {
     const fehlend = shapeList.flatMap(shape =>
       shape.inputs.map(feld => `${pfadFuerForm(shape.id)}?${feld.key}=3`).filter(url => !greift(url)),
+    )
+    expect(fehlend).toEqual([])
+  })
+
+  test('greift für jedes Feld der Peilungsrechner, auch kleingeschrieben', () => {
+    const fehlend = PEILUNGS_ROUTEN.flatMap(({ id }) =>
+      PEILUNG_FELDER[id]
+        .flatMap(({ key }) => [key, key.toLowerCase()])
+        .map(key => `/${id}?${key}=3`)
+        .filter(url => !greift(url)),
     )
     expect(fehlend).toEqual([])
   })

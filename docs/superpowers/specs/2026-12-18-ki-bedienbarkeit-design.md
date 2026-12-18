@@ -3,7 +3,11 @@
 **Ziel:** Assistenten, die nur HTML abrufen, sollen mit einem Link wie
 `/?a=3&b=4&c=5` Ergebnis und Rechenweg bekommen – und wissen, dass es diese Links gibt.
 
-**Nicht-Ziele:** eigene JSON-API, MCP-Server, Peilungsrechner (eigene Eingabelogik).
+**Nicht-Ziele:** eigene JSON-API, MCP-Server.
+
+**Nachtrag 18.12.2026:** Auf Wolfs Wunsch auch für Kreuzpeilung und Vier-Strich-Peilung
+(`lib/navigation/peilung-query.ts`). Fehlende Angaben bleiben leer und werden nie mit den
+Beispielwerten des Rechners gemischt.
 
 ## Ansätze
 - **Server-HTML unter derselben Adresse (gewählt):** ein Link für Menschen und KI.

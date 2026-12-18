@@ -1,7 +1,9 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { FormulaExplainer } from '@/components/calculator/FormulaExplainer'
+import { useStartwerte, type Startwerte } from '@/components/calculator/Startwerte'
 import { formatNumber } from '@/lib/format'
+import { PEILUNG_EINHEITEN } from '@/lib/navigation/peilung-query'
 import {
   VOREINSTELLUNG_PEILUNG_1,
   VOREINSTELLUNG_PEILUNG_2,
@@ -11,8 +13,6 @@ import {
 import { cosGrad, gradInStrich, sinGrad } from '@/lib/navigation/winkel'
 import { ErgebnisKachel, MeldungsBox, PeilFeld, PeilKarte, PeilKopf } from './PeilBausteine'
 import { PeilSkizze, streckenLabel, type SkizzeLinie, type SkizzePunkt } from './PeilSkizze'
-
-const EINHEITEN = ['sm', 'km', 'm'] as const
 
 /** Gängige Peilpaare aus der Küstennavigation. */
 const VORLAGEN = [
@@ -29,14 +29,60 @@ function strichHinweis(grad: number | undefined): string {
   return `entspricht ${formatNumber(gradInStrich(grad))} Strich`
 }
 
+interface Startzustand {
+  peilung1?: number
+  peilung2?: number
+  distanz?: number
+  fahrt?: number
+  dauer?: number
+  quelle: Quelle
+  einheit: string
+}
+
+const BEISPIEL: Startzustand = {
+  peilung1: VOREINSTELLUNG_PEILUNG_1,
+  peilung2: VOREINSTELLUNG_PEILUNG_2,
+  distanz: 2,
+  fahrt: 6,
+  dauer: 20,
+  quelle: 'distanz',
+  einheit: 'sm',
+}
+
+/**
+ * Startzustand aus einem Link. Ohne jede Peilung gilt die namensgebende
+ * Vier-Strich-Peilung (45°/90°); sonst bleiben fehlende Angaben leer, statt
+ * mit Beispielwerten gemischt zu werden.
+ */
+function startzustand({ ausLink, werte, einheit }: Startwerte): Startzustand {
+  if (!ausLink) return BEISPIEL
+
+  const { peilung1, peilung2, distanz, fahrt, dauer } = werte
+  const ohnePeilung = peilung1 === undefined && peilung2 === undefined
+  const ausFahrtzeit = distanz === undefined && (fahrt !== undefined || dauer !== undefined)
+
+  return {
+    peilung1: ohnePeilung ? VOREINSTELLUNG_PEILUNG_1 : peilung1,
+    peilung2: ohnePeilung ? VOREINSTELLUNG_PEILUNG_2 : peilung2,
+    distanz,
+    fahrt,
+    dauer,
+    quelle: ausFahrtzeit ? 'fahrtzeit' : 'distanz',
+    // Knoten mal Zeit ergibt Seemeilen, eine andere Einheit waere falsch
+    einheit: ausFahrtzeit ? 'sm' : einheit ?? 'sm',
+  }
+}
+
 export function VersegelungRechner() {
-  const [peilung1, setPeilung1] = useState<number | undefined>(VOREINSTELLUNG_PEILUNG_1)
-  const [peilung2, setPeilung2] = useState<number | undefined>(VOREINSTELLUNG_PEILUNG_2)
-  const [distanz, setDistanz] = useState<number | undefined>(2)
-  const [fahrt, setFahrt] = useState<number | undefined>(6)
-  const [dauer, setDauer] = useState<number | undefined>(20)
-  const [quelle, setQuelle] = useState<Quelle>('distanz')
-  const [einheit, setEinheit] = useState<string>('sm')
+  const startwerte = useStartwerte()
+  const [start] = useState(() => startzustand(startwerte))
+  const [peilung1, setPeilung1] = useState<number | undefined>(start.peilung1)
+  const [peilung2, setPeilung2] = useState<number | undefined>(start.peilung2)
+  const [distanz, setDistanz] = useState<number | undefined>(start.distanz)
+  const [fahrt, setFahrt] = useState<number | undefined>(start.fahrt)
+  const [dauer, setDauer] = useState<number | undefined>(start.dauer)
+  const [quelle, setQuelle] = useState<Quelle>(start.quelle)
+  const [einheit, setEinheit] = useState<string>(start.einheit)
 
   const distanzAusFahrtZeit = useMemo(
     () => distanzAusFahrt(fahrt ?? NaN, dauer ?? NaN),
@@ -99,7 +145,7 @@ export function VersegelungRechner() {
         titel="Vier-Strich-Peilung berechnen"
         untertitel="Versegelungspeilung mit frei wählbaren Seitenpeilungen — 45° und querab sind voreingestellt."
         einheit={einheit}
-        einheiten={EINHEITEN}
+        einheiten={PEILUNG_EINHEITEN}
         onEinheit={setEinheit}
       />
 

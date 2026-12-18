@@ -87,7 +87,7 @@ function istGueltig(wert: number, feld: InputDefinition): boolean {
 }
 
 /** Wandelt eine Zahl in deutscher oder englischer Schreibweise um. */
-function zuZahl(roh: string): number {
+export function zuZahl(roh: string): number {
   return Number.parseFloat(roh.replace(',', '.'))
 }
 
@@ -146,8 +146,11 @@ export function werteAusQuery(shape: Shape, params: URLSearchParams): Partial<Re
 }
 
 /** Liest eine gewuenschte Einheit aus der URL, sofern sie unterstuetzt wird. */
-export function einheitAusQuery(params: URLSearchParams): string | undefined {
+export function einheitAusQuery(
+  params: URLSearchParams,
+  erlaubt: readonly string[] = EINHEITEN,
+): string | undefined {
   const gewuenscht = params.get('einheit')?.toLowerCase()
 
-  return EINHEITEN.find(einheit => einheit === gewuenscht)
+  return erlaubt.find(einheit => einheit === gewuenscht)
 }
